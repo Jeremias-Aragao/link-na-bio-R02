@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Admin | Link na Bio{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="row">
+    <h1>Painel Admin</h1>
+    <div class="actions">
+      <a class="btn" href="{{ url_for('auth.logout') }}">Sair</a>
+      <a class="btn" href="{{ url_for('admin.export_leads_csv') }}">Exportar Leads CSV</a>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="n">{{ total_visits }}</div><div class="l">Visitas</div></div>
+    <div class="stat"><div class="n">{{ total_clicks }}</div><div class="l">Cliques</div></div>
+  </div>
+
+  <div class="card mt">
+    <h2>Banner</h2>
+    <form method="post" action="{{ url_for('admin.update_banner') }}" class="grid">
+      <input name="text" value="{{ banner.text }}" maxlength="140" placeholder="Texto do banner" />
+      <label class="check">
+        <input type="checkbox" name="is_active" {% if banner.is_active %}checked{% endif %} /> Ativo
+      </label>
+      <button class="btn primary" type="submit">Salvar</button>
+    </form>
+  </div>
+
+  <div class="card mt">
+    <h2>Novo botão</h2>
+    <form method="post" action="{{ url_for('admin.create_link') }}" class="grid">
+      <input name="title" placeholder="Título" required />
+      <input name="description" placeholder="Descrição (opcional)" />
+      <input name="url" placeholder="URL" required />
+      <select name="category">
+        {% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+      </select>
+      <input name="order" type="number" value="0" />
+      <label class="check"><input type="checkbox" name="is_active" checked /> Ativo</label>
+      <label class="check"><input type="checkbox" name="is_featured" /> Destaque</label>
+      <button class="btn primary" type="submit">Criar</button>
+    </form>
+  </div>
+
+  <div class="card mt">
+    <h2>Botões</h2>
+    <div class="table">
+      <div class="thead">
+        <div>Título</div><div>Categoria</div><div>Ordem</div><div>Ativo</div><div>Ações</div>
+      </div>
+      {% for link in links %}
+      <div class="trow">
+        <div><strong>{{ link.title }}</strong><br /><small>{{ link.url }}</small></div>
+        <div>{{ link.category }}</div>
+        <div>{{ link.order }}</div>
+        <div>{{ "Sim" if link.is_active else "Não" }}</div>
+        <div>
+          <details>
+            <summary class="btn small">Editar</summary>
+            <form method="post" action="{{ url_for('admin.update_link', link_id=link.id) }}" class="grid">
+              <input name="title" value="{{ link.title }}" required />
+              <input name="description" value="{{ link.description or '' }}" />
+              <input name="url" value="{{ link.url }}" required />
+              <select name="category">
+                {% for c in categories %}
+                  <option value="{{ c }}" {% if c==link.category %}selected{% endif %}>{{ c }}</option>
+                {% endfor %}
+              </select>
+              <input name="order" type="number" value="{{ link.order }}" />
+              <label class="check"><input type="checkbox" name="is_active" {% if link.is_active %}checked{% endif %} /> Ativo</label>
+              <label class="check"><input type="checkbox" name="is_featured" {% if link.is_featured %}checked{% endif %} /> Destaque</label>
+              <button class="btn primary" type="submit">Salvar</button>
+            </form>
+            <form method="post" action="{{ url_for('admin.delete_link', link_id=link.id) }}" onsubmit="return confirm('Remover esse botão?');">
+              <button class="btn danger small" type="submit">Excluir</button>
+            </form>
+          </details>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card mt">
+    <h2>Leads (últimos 200)</h2>
+    <div class="table">
+      <div class="thead">
+        <div>Nome</div><div>WhatsApp</div><div>E-mail</div><div>Data</div>
+      </div>
+      {% for lead in leads %}
+      <div class="trow">
+        <div>{{ lead.name }}</div>
+        <div>{{ lead.whatsapp }}</div>
+        <div>{{ lead.email }}</div>
+        <div>{{ lead.created_at.strftime("%d/%m/%Y %H:%M") }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

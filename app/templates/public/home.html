@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Link na Bio{% endblock %}
+{% block content %}
+<div class="container">
+  <header class="hero">
+    <div class="avatar"></div>
+    <div>
+      <h1>Digital Aragão</h1>
+      <p>Administração + Tecnologia • Links oficiais</p>
+      {% if banner and banner.is_active %}
+        <div class="banner">{{ banner.text }}</div>
+      {% endif %}
+    </div>
+  </header>
+
+  {% for cat in categories %}
+    {% set items = grouped_links.get(cat, []) %}
+    {% if items %}
+      <h2 class="section-title">{{ cat|capitalize }}</h2>
+      <div class="links">
+        {% for link in items %}
+          <a class="link-btn {% if link.is_featured %}featured{% endif %}"
+             href="{{ url_for('public.track_click', link_id=link.id, **request.args) }}"
+             rel="noopener"
+             target="_blank">
+            <strong>{{ link.title }}</strong>
+            {% if link.description %}<small>{{ link.description }}</small>{% endif %}
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endfor %}
+
+  <div class="card mt">
+    <h2>Quero receber novidades</h2>
+    <form action="{{ url_for('public.create_lead') }}" method="post" class="grid">
+      <input name="name" placeholder="Seu nome" required />
+      <input name="whatsapp" placeholder="WhatsApp (com DDD)" required />
+      <input name="email" type="email" placeholder="Seu e-mail" required />
+      <button class="btn primary" type="submit">Enviar</button>
+    </form>
+    <p class="hint">Sem spam. Você pode sair quando quiser.</p>
+  </div>
+
+  <footer class="footer">
+    <a href="{{ url_for('auth.login') }}">Admin</a>
+  </footer>
+</div>
+{% endblock %}
